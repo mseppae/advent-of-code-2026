@@ -5,4 +5,3 @@ This time with Odin. Run:
 ```bash
 odin run .
 ```
-```
