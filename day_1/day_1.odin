@@ -6,7 +6,7 @@ import "core:slice"
 import "core:strconv"
 import "core:strings"
 
-read_entries :: proc(sort: proc(a, b: slice.Map_Entry(string, int)) -> bool) -> [dynamic]int {
+solve :: proc() -> (highest: int, lowest: int) {
 	file_content, read_error := os.read_entire_file("day_1/input", context.allocator)
 	defer delete(file_content)
 
@@ -15,24 +15,57 @@ read_entries :: proc(sort: proc(a, b: slice.Map_Entry(string, int)) -> bool) -> 
 		os.exit(1)
 	}
 
-	text := string(file_content)
-	counted := make(map[string]int)
+	highest_sort := proc(a, b: slice.Map_Entry(string, int)) -> bool {
+		return a.value > b.value
+	}
+
+	lowest_sort := proc(a, b: slice.Map_Entry(string, int)) -> bool {
+		return a.value < b.value
+	}
+
+	entries := read_entries(string(file_content))
+	defer delete(entries)
+
+	high := sort_entries(entries, highest_sort)
+	defer delete(high)
+
+	low := sort_entries(entries, lowest_sort)
+	defer delete(low)
+
+	return multiple(high), multiple(low)
+}
+
+@(private = "file")
+read_entries :: proc(
+	file_content: string,
+	allocator := context.allocator,
+) -> []slice.Map_Entry(string, int) {
+	text := file_content
+	counted := make(map[string]int, allocator)
 	defer delete(counted)
 
 	for line in strings.split_lines_iterator(&text) {
 		counted[line] = counted[line] + 1
 	}
 
-	entries, err := slice.map_entries(counted)
-	defer delete(entries)
+	entries, err := slice.map_entries(counted, allocator)
 	if err != nil {
 		fmt.eprintln("Day 1: mapping file entries failed", err)
 		os.exit(1)
 	}
 
+	return entries
+}
+
+@(private = "file")
+sort_entries :: proc(
+	entries: []slice.Map_Entry(string, int),
+	sort: proc(a, b: slice.Map_Entry(string, int)) -> bool,
+	allocator := context.allocator,
+) -> [dynamic]int {
 	slice.sort_by(entries, sort)
 
-	sorted_entries := make([dynamic]int)
+	sorted_entries := make([dynamic]int, allocator)
 
 	for entry in entries[:3] {
 		key := parse_to_int(entry.key)
@@ -42,6 +75,7 @@ read_entries :: proc(sort: proc(a, b: slice.Map_Entry(string, int)) -> bool) -> 
 	return sorted_entries
 }
 
+@(private = "file")
 parse_to_int :: proc(a: string) -> int {
 	parsed, ok := strconv.parse_int(a)
 
@@ -53,22 +87,11 @@ parse_to_int :: proc(a: string) -> int {
 	return parsed
 }
 
-highest :: proc() -> int {
-	sort_order := proc(a, b: slice.Map_Entry(string, int)) -> bool {
-		return a.value > b.value
+@(private = "file")
+multiple :: proc(entries: [dynamic]int) -> int {
+	if len(entries) < 3 {
+		fmt.eprintln("Day 1: input data too small")
+		os.exit(1)
 	}
-	entries := read_entries(sort_order)
-	defer delete(entries)
-
-	return entries[0] * entries[1] * entries[2]
-}
-
-lowest :: proc() -> int {
-	sort_order := proc(a, b: slice.Map_Entry(string, int)) -> bool {
-		return a.value < b.value
-	}
-	entries := read_entries(sort_order)
-	defer delete(entries)
-
 	return entries[0] * entries[1] * entries[2]
 }
