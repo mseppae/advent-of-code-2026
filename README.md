@@ -9,3 +9,9 @@ Then run:
 ```bash
 odin run .
 ```
+
+For checking memory leaks
+
+```bash
+odin run -debug .
+```
