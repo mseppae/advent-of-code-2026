@@ -4,6 +4,7 @@ import "core:fmt"
 import "core:mem"
 import "day_1"
 import "day_2"
+import "day_3"
 
 main :: proc() {
 	when ODIN_DEBUG {
@@ -28,4 +29,5 @@ main :: proc() {
 		"Day two solution, robot distance is: %d, rearranged distance is: %d",
 		day_2.solve(),
 	)
+	fmt.printfln("Day three solution (squares): %d, and (other): %d", day_3.solve())
 }
