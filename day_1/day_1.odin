@@ -1,5 +1,6 @@
 package day_1
 
+import "../utils"
 import "core:fmt"
 import "core:os"
 import "core:slice"
@@ -7,13 +8,8 @@ import "core:strconv"
 import "core:strings"
 
 solve :: proc() -> (highest: int, lowest: int) {
-	file_content, read_error := os.read_entire_file("day_1/input", context.allocator)
+	file_content := utils.read_file("day_1/input")
 	defer delete(file_content)
-
-	if read_error != nil {
-		fmt.eprintln("Day 1: reading the input file failed", read_error)
-		os.exit(1)
-	}
 
 	highest_sort := proc(a, b: slice.Map_Entry(string, int)) -> bool {
 		return a.value > b.value
@@ -23,7 +19,7 @@ solve :: proc() -> (highest: int, lowest: int) {
 		return a.value < b.value
 	}
 
-	entries := read_entries(string(file_content))
+	entries := read_entries(file_content)
 	defer delete(entries)
 
 	high := sort_entries(entries, highest_sort)
