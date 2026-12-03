@@ -16,6 +16,38 @@ solve :: proc() -> (int, int) {
 		delete(forest)
 	}
 
+	squares := find_squares(forest)
+	rotations := find_rotations(forest)
+
+	return squares, squares + rotations
+}
+
+@(private = "file")
+find_rotations :: proc(forest: [dynamic][]rune) -> int {
+	rotations, distance_left, distance_down: int
+
+	for tree_line, tree_index in forest {
+		for spot, spot_index in tree_line {
+			if spot == TREE {
+				for i := tree_index + 1; i < len(forest); i += 1 {
+					for s, sindex in forest[i] {
+						if s == TREE {
+							distance_left = spot_index - sindex
+							distance_down = i - tree_index
+							if distance_left < 1 do continue
+							if tree_mirrored_right(forest, distance_left, distance_down, spot_index, tree_index) do rotations += 1
+						}
+					}
+				}
+			}
+		}
+	}
+
+	return rotations
+}
+
+@(private = "file")
+find_squares :: proc(forest: [dynamic][]rune) -> int {
 	squares, distance_between: int
 
 	for tree_line, tree_index in forest {
@@ -32,7 +64,7 @@ solve :: proc() -> (int, int) {
 		}
 	}
 
-	return squares, 0
+	return squares
 }
 
 @(private = "file")
@@ -73,6 +105,21 @@ tree_in_vertical_and_horizontal_distance :: proc(
 	vindex, index, distance: int,
 ) -> bool {
 	return forest[vindex + distance][index + distance] == TREE
+}
+
+@(private = "file")
+tree_mirrored_right :: proc(
+	forest: [dynamic][]rune,
+	ldistance, ddistance, hindex, vindex: int,
+) -> bool {
+	width, height := len(forest[0]), len(forest)
+
+	if vindex + ddistance + ldistance >= height || hindex + ddistance >= width do return false
+
+	lower_right_corner := forest[vindex + ddistance + ldistance][hindex - ldistance + ddistance]
+	upper_right_corner := forest[vindex + ldistance][hindex + ddistance]
+
+	return lower_right_corner == TREE && upper_right_corner == TREE
 }
 
 @(private = "file")

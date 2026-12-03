@@ -29,5 +29,5 @@ main :: proc() {
 		"Day two solution, robot distance is: %d, rearranged distance is: %d",
 		day_2.solve(),
 	)
-	fmt.printfln("Day three solution (squares): %d, and (other): %d", day_3.solve())
+	fmt.printfln("Day three solution (squares): %d, and (squares + rotations): %d", day_3.solve())
 }
